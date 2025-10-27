@@ -1,32 +1,9 @@
-// import express from 'express';
-// import cors from 'cors';
-// import { devicesRoutes } from './src/routes/devicesRoutes.js';
-
-// const app = express();
-// // Fix the PORT underline by explicitly defining it as number
-// const PORT = Number(process.env.PORT) || 3000;
-
-// app.use(cors());
-// app.use(express.json());
-
-// // Routes
-// app.use('/api/devices', devicesRoutes);
-
-// // Health check
-// app.get('/health', (req, res) => {
-//   res.json({ status: 'OK', timestamp: new Date().toISOString() });
-// });
-
-// // ✅ FIXED - Added '0.0.0.0' to accept external connections
-// app.listen(PORT, '0.0.0.0', () => {
-//   console.log(`Server running on port ${PORT}`);
-//   console.log(`Accessible via: http://192.168.77.53:${PORT}`);
-// });
 
 
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { devicesRoutes } from './src/routes/devicesRoutes.js';
+import  deviceRoute  from './src/routes/deviceRoute.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -47,7 +24,7 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.use('/api/devices', devicesRoutes);
+app.use('/api/devices', deviceRoute);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -84,7 +61,7 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log('🚀 ========================================');
   console.log(`✅ Server running on port ${PORT}`);
   console.log(`📍 Local: http://localhost:${PORT}`);
-  console.log(`📍 Network: http://192.168.203.53:${PORT}`);
-  console.log(`📍 API: http://192.168.203.53:${PORT}/api/devices`);
+  console.log(`📍 Network: http://192.168.0.184:${PORT}`);
+  console.log(`📍 API: http://192.168.0.184:${PORT}/api/devices`);
   console.log('🚀 ========================================');
 });

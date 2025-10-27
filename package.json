@@ -9,7 +9,8 @@
     "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
     "prisma:generate": "dotenv -e .env -- prisma generate",
-    "prisma:pull": "dotenv -e .env -- prisma db pull"
+    "prisma:pull": "dotenv -e .env -- prisma db pull",
+    "prisma:studio": "dotenv -e .env -- prisma studio"
   },
   "keywords": [],
   "author": "",
