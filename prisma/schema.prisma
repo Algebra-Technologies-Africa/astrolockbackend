@@ -49,9 +49,21 @@ model device_status_updates {
   devices              devices?  @relation(fields: [device_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
+
+
 model devices {
   id                    String                  @id @default(uuid()) @db.Uuid
   android_id            String                  @unique @db.VarChar(255)
+  
+  // User Information
+  user_name             String?                 @db.VarChar(100)
+  user_gender           String?                 @db.VarChar(10)
+  user_date_of_birth    DateTime?               @db.Timestamp(6)
+  user_age              Int?
+  user_phone         String?                    @db.VarChar(20)
+  user_id            String?                    @db.VarChar(50) 
+  
+  // Device Information
   imei1                 String?                 @db.VarChar(255)
   imei2                 String?                 @db.VarChar(255)
   serial_number         String?                 @db.VarChar(255)
@@ -65,31 +77,110 @@ model devices {
   sim_slots             Int?                    @default(1)
   original_sim_serial   String?                 @db.VarChar(255)
   original_imei         String?                 @db.VarChar(255)
-  company               String?                 @default("Algebra Technologies") @db.VarChar(100)
+  company               String?                 @default("Astro Mobiles") @db.VarChar(100)
+  
+  // Device Status
   is_locked             Boolean?                @default(true)
   is_permanent_unlock   Boolean?                @default(false)
   is_blocked            Boolean?                @default(false)
   is_online             Boolean?                @default(false)
+  is_active             Boolean?                @default(true)
+  
+  // Financial
   balance               Decimal?                @db.Decimal(10, 2)
   total_debt            Decimal?                @db.Decimal(10, 2)
   days_remaining        Int?
+  device_price          Decimal?                @db.Decimal(10, 2)
+  amount_paid           Decimal?                @default(0) @db.Decimal(10, 2)
+  remaining_balance     Decimal?                @db.Decimal(10, 2)
+  
+  // Registration
   registered            Boolean?                @default(false)
   registered_at         DateTime?               @db.Timestamp(6)
   registration_method   String?                 @db.VarChar(100)
+  
+  // Token
   device_token_hash     String?                 @db.VarChar(255)
   token_salt            String?                 @db.VarChar(255)
   token_expires         DateTime?               @db.Timestamp(6)
   last_token_used_at    DateTime?               @db.Timestamp(6)
+  token_usage_count     Int?                    @default(0)
+  
+  // Location
   last_latitude         Decimal?                @db.Decimal(10, 6)
   last_longitude        Decimal?                @db.Decimal(10, 6)
+  
+  // Timestamps
   created_at            DateTime?               @default(now()) @db.Timestamp(6)
   updated_at            DateTime?               @default(now()) @db.Timestamp(6)
   last_seen             DateTime?               @default(now()) @db.Timestamp(6)
+  
   device_locations      device_locations[]
   device_status_updates device_status_updates[]
   tamper_attempts       tamper_attempts[]
   unlock_codes          unlock_codes[]
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// model devices {
+//   id                    String                  @id @default(uuid()) @db.Uuid
+//   android_id            String                  @unique @db.VarChar(255)
+//   imei1                 String?                 @db.VarChar(255)
+//   imei2                 String?                 @db.VarChar(255)
+//   serial_number         String?                 @db.VarChar(255)
+//   device_model          String?                 @db.VarChar(100)
+//   manufacturer          String?                 @db.VarChar(100)
+//   android_version       String?                 @db.VarChar(50)
+//   sim_serial_1          String?                 @db.VarChar(255)
+//   sim_serial_2          String?                 @db.VarChar(255)
+//   phone_number_1        String?                 @db.VarChar(50)
+//   phone_number_2        String?                 @db.VarChar(50)
+//   sim_slots             Int?                    @default(1)
+//   original_sim_serial   String?                 @db.VarChar(255)
+//   original_imei         String?                 @db.VarChar(255)
+//   company               String?                 @default("Algebra Technologies") @db.VarChar(100)
+//   is_locked             Boolean?                @default(true)
+//   is_permanent_unlock   Boolean?                @default(false)
+//   is_blocked            Boolean?                @default(false)
+//   is_online             Boolean?                @default(false)
+//   balance               Decimal?                @db.Decimal(10, 2)
+//   total_debt            Decimal?                @db.Decimal(10, 2)
+//   days_remaining        Int?
+//   registered            Boolean?                @default(false)
+//   registered_at         DateTime?               @db.Timestamp(6)
+//   registration_method   String?                 @db.VarChar(100)
+//   device_token_hash     String?                 @db.VarChar(255)
+//   token_salt            String?                 @db.VarChar(255)
+//   token_expires         DateTime?               @db.Timestamp(6)
+//   last_token_used_at    DateTime?               @db.Timestamp(6)
+//   last_latitude         Decimal?                @db.Decimal(10, 6)
+//   last_longitude        Decimal?                @db.Decimal(10, 6)
+//   created_at            DateTime?               @default(now()) @db.Timestamp(6)
+//   updated_at            DateTime?               @default(now()) @db.Timestamp(6)
+//   last_seen             DateTime?               @default(now()) @db.Timestamp(6)
+//   device_locations      device_locations[]
+//   device_status_updates device_status_updates[]
+//   tamper_attempts       tamper_attempts[]
+//   unlock_codes          unlock_codes[]
+// }
 
 model payment_methods {
   id                                                   String     @id @default(uuid()) @db.Uuid

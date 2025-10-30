@@ -2,11 +2,11 @@ import { Request, Response } from 'express';
 import { 
   appSettingsService, 
   androidVersionPricingService 
-} from '../services/appSettingsService';
+} from '../services/appSettingsService.js';
 import { 
   CreateAppSettingSchema,
   CreateAndroidVersionPricingSchema 
-} from '../schema/SettingSchema';
+} from '../schema/SettingSchema.js';
 
 export const settingsController = {
   // App Settings
