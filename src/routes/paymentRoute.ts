@@ -68,5 +68,6 @@ router.get('/:id', paymentController.getPaymentById);
 router.get('/android/:androidId', paymentController.getPaymentsByAndroidId);
 router.put('/:id', paymentController.updatePayment);
 router.post('/:id/process', paymentController.processPayment);
+router.delete('/:id', paymentController.deletePayment);
 
 export default router;

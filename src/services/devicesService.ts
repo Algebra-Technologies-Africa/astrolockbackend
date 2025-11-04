@@ -841,6 +841,7 @@
 import { PrismaClient } from '../generated/prisma/index.js';
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
+import { geocodingService } from './geocodingService.js';
 
 const prisma = new PrismaClient();
 
@@ -1354,6 +1355,8 @@ async getDevices() {
     }
   },
 
+
+
   // GENERATE DEVICE TOKEN
   async generateDeviceToken(androidId: string) {
     const device = await this.getDeviceByAndroidId(androidId);
@@ -1385,6 +1388,60 @@ async getDevices() {
       expires: expiresAt,
     };
   },
+
+
+
+
+// GENERATE SESSION TOKEN (for any payment - ZESA style)
+async generateSessionToken(androidId: string, sessionDays: number, isPermanent: boolean = false) {
+  const device = await this.getDeviceByAndroidId(androidId);
+  if (!device) {
+    throw new Error('Device not found');
+  }
+
+  const token = crypto.randomBytes(32).toString('hex');
+  const salt = await bcrypt.genSalt(10);
+  const tokenHash = await bcrypt.hash(token, salt);
+
+  // Token expires after session days (or never if permanent)
+  const expiresAt = isPermanent ? null : (() => {
+    const date = new Date();
+    date.setDate(date.getDate() + sessionDays);
+    return date;
+  })();
+
+  await prisma.devices.update({
+    where: { android_id: androidId },
+    data: {
+      device_token_hash: tokenHash,
+      token_salt: salt,
+      token_expires: expiresAt,
+      last_token_used_at: new Date(),
+      token_usage_count: (device.token_usage_count || 0) + 1,
+      updated_at: new Date(),
+    },
+  });
+
+  console.log(`✅ Token saved to database`);
+  console.log(`   - Expires: ${expiresAt ? expiresAt.toISOString() : 'Never (Permanent)'}`);
+  console.log(`✅ Token saved to database`);
+  console.log(`   - Expires: ${expiresAt ? expiresAt.toISOString() : 'NEVER (Permanent)'}`);
+  console.log(`   - Session Days: ${sessionDays}`);
+  console.log(`   - Token Hash: ${tokenHash.substring(0, 20)}...`);
+
+  return {
+    token,
+    expires: expiresAt,
+    sessionDays,
+    isPermanent
+  };
+},
+
+
+
+
+
+
 
   // VERIFY DEVICE TOKEN
   async verifyDeviceToken(androidId: string, token: string) {
@@ -1571,5 +1628,70 @@ async getDevices() {
     
     return result.count;
   },
+
+// Add this new method to your devicesService object
+async getDevicesWithLocations() {
+  const devices = await this.getDevices();
+  
+  // Filter devices with valid coordinates
+  const devicesWithCoords = devices.filter(device => {
+    const lat = Number(device.last_latitude);
+    const lng = Number(device.last_longitude);
+    return lat && lng && !isNaN(lat) && !isNaN(lng);
+  });
+
+  // Get city names for all devices
+  const coordsToGeocode = devicesWithCoords.map(device => ({
+    lat: Number(device.last_latitude),
+    lng: Number(device.last_longitude),
+  }));
+
+  const cityCache = await geocodingService.getCitiesForDevices(coordsToGeocode);
+
+  // Attach city names to devices
+  const devicesWithCities = devicesWithCoords.map(device => {
+    const key = `${Number(device.last_latitude).toFixed(4)},${Number(device.last_longitude).toFixed(4)}`;
+    return {
+      ...device,
+      city: cityCache.get(key) || 'Unknown',
+    };
+  });
+
+  // Group by city
+  const citiesMap = new Map<string, any>();
+  
+  devicesWithCities.forEach(device => {
+    const city = device.city;
+    if (!citiesMap.has(city)) {
+      citiesMap.set(city, {
+        city,
+        devices: [],
+        online: 0,
+        offline: 0,
+        coordinates: {
+          lat: Number(device.last_latitude),
+          lng: Number(device.last_longitude),
+        },
+      });
+    }
+    
+    const cityData = citiesMap.get(city)!;
+    cityData.devices.push(device);
+    
+    if (device.is_online) {
+      cityData.online++;
+    } else {
+      cityData.offline++;
+    }
+  });
+
+  return {
+    devices: devicesWithCities,
+    cities: Array.from(citiesMap.values()),
+    totalDevices: devicesWithCities.length,
+  };
+},
+
+
 };
 

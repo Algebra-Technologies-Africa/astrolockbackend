@@ -86,6 +86,9 @@ const router = Router();
 // Statistics (must be before /:id)
 router.get('/statistics', deviceController.getDeviceStatistics);
 
+// Add this route
+router.get('/devices/locations', deviceController.getDevicesWithLocations);
+
 // Search (must be before /:id)
 router.get('/search', deviceController.searchDevices);
 
